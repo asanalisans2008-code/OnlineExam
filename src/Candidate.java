@@ -1,40 +1,24 @@
-public class Candidate {
-    private int id;
-    private String name;
+public class Candidate extends Person {
     private int score;
 
     // A new candidate always starts with 0 points
     public Candidate(int id, String name) {
-        this.id = id;
-        this.name = name;
+        super(id, name);
         this.score = 0;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public int getScore() {
         return score;
     }
 
-    public void setScore(int score) {
-        this.score = score;
+    public void resetScore() {
+        score = 0;
     }
 
     public void addPoints(int points) {
+        if (points < 0) {
+            throw new IllegalArgumentException("Points cannot be negative");
+        }
         score = score + points;
     }
 
@@ -44,7 +28,12 @@ public class Candidate {
     }
 
     @Override
+    public String getRole() {
+        return "Candidate";
+    }
+
+    @Override
     public String toString() {
-        return "Candidate #" + id + " " + name + ", score: " + score;
+        return super.toString() + ", score: " + score;
     }
 }

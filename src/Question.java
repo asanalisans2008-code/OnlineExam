@@ -1,28 +1,20 @@
-public class Question {
-    private String text;
-    private String correctAnswer;
+import java.util.Objects;
+
+// Abstract parent for all kinds of questions
+public abstract class Question {
+    private final String text; // never changes, so it is safe to use in equals()
     private int points;
 
-    public Question(String text, String correctAnswer, int points) {
+    public Question(String text, int points) {
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Question text cannot be empty");
+        }
         this.text = text;
-        this.correctAnswer = correctAnswer;
-        this.points = points;
+        setPoints(points);
     }
 
     public String getText() {
         return text;
-    }
-
-    public void setText(String text) {
-        this.text = text;
-    }
-
-    public String getCorrectAnswer() {
-        return correctAnswer;
-    }
-
-    public void setCorrectAnswer(String correctAnswer) {
-        this.correctAnswer = correctAnswer;
     }
 
     public int getPoints() {
@@ -30,16 +22,37 @@ public class Question {
     }
 
     public void setPoints(int points) {
+        if (points <= 0) {
+            throw new IllegalArgumentException("Points must be positive");
+        }
         this.points = points;
     }
 
-    // Checks the answer, ignoring upper/lower case
-    public boolean isCorrect(String answer) {
-        return correctAnswer.equalsIgnoreCase(answer);
-    }
+    // Each kind of question checks the answer in its own way
+    public abstract boolean isCorrect(String answer);
+
+    public abstract String getType();
 
     @Override
     public String toString() {
-        return text + " (" + points + " points)";
+        return "[" + getType() + "] " + text + " (" + points + " points)";
+    }
+
+    // Two questions are equal if they have the same class and the same text
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Question other = (Question) obj;
+        return text.equals(other.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClass(), text);
     }
 }
